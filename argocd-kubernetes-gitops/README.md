@@ -1,27 +1,21 @@
-# GitOps Application Deployment with ArgoCD and Kubernetes
+# GitOps Application Deployment with Argo CD and Kubernetes
 
-**Status: Project blueprint / implementation in progress**
+This repository contains Kubernetes manifests for a two-replica NGINX workload, a ClusterIP service, namespace definition and an Argo CD Application configured for automated sync and self-healing.
 
-## Objective
-Demonstrate declarative Kubernetes deployment managed through a GitOps workflow.
+## Prerequisites
+- Kubernetes cluster and `kubectl` access
+- Argo CD installed in the cluster
 
-## Planned architecture
-- Kubernetes cluster (local kind/minikube for development).
-- Sample containerized application.
-- Kubernetes Deployment and Service manifests.
-- ArgoCD application definition tracking a Git repository.
-- Git-based configuration updates and reconciliation.
+## Deploy
+```bash
+kubectl apply -f kubernetes/namespace.yaml
+kubectl apply -f kubernetes/deployment.yaml
+kubectl apply -f kubernetes/service.yaml
+```
 
-## Planned implementation
-1. Containerize a small sample web application.
-2. Create Kubernetes manifests and resource limits.
-3. Install ArgoCD in a local test cluster.
-4. Configure an ArgoCD Application to track the manifests.
-5. Change a manifest and verify reconciliation.
+Update `repoURL` in `argocd/application.yaml` if you fork this repository, then register the application:
+```bash
+kubectl apply -f argocd/application.yaml
+```
 
-## Validation checklist
-- [ ] Dockerfile and image build instructions
-- [ ] Kubernetes Deployment and Service
-- [ ] ArgoCD Application manifest
-- [ ] Sync and rollback walkthrough
-- [ ] Screenshots or logs of successful deployment
+Check status with `kubectl get pods,svc -n gitops-demo` and `kubectl get applications -n argocd`. A successful cluster deployment requires a configured Kubernetes cluster and Argo CD; this repository alone does not imply a live deployment.
