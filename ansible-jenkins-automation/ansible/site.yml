@@ -1,0 +1,17 @@
+---
+- name: Configure a basic NGINX web server
+  hosts: web
+  become: true
+  tasks:
+    - name: Install NGINX on Debian or Ubuntu
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: true
+      when: ansible_os_family == "Debian"
+
+    - name: Ensure NGINX is enabled and running
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
