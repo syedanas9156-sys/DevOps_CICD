@@ -1,31 +1,22 @@
 # AWS Real-Time Data Backup and Disaster Recovery
 
-**Status: Project blueprint / implementation in progress**
+Terraform provisions a private S3 backup bucket with versioning, server-side encryption, public-access blocking and noncurrent-version retention. The repository includes configurable infrastructure and outputs.
 
-## Objective
-Design a resilient backup and recovery workflow for application data using AWS services.
+## Requirements
+- Terraform >= 1.5
+- AWS CLI configured with a least-privilege IAM identity
 
-## Planned architecture
-- Amazon S3 as the backup destination.
-- S3 versioning and lifecycle policies for retention.
-- IAM least-privilege policies for backup and restore access.
-- AWS CLI or Python (boto3) scripts to upload and retrieve backup objects.
-- CloudWatch logging/alarms for operational visibility.
-- Documented restore and recovery validation procedure.
+## Deploy
+```bash
+cd terraform
+terraform init
+terraform plan -var="bucket_name=YOUR-GLOBALLY-UNIQUE-BUCKET-NAME"
+terraform apply -var="bucket_name=YOUR-GLOBALLY-UNIQUE-BUCKET-NAME"
+```
 
-## Planned implementation
-1. Create an S3 bucket with public access blocked.
-2. Enable versioning and configure lifecycle retention.
-3. Create a least-privilege IAM role/policy.
-4. Implement scheduled backup and restore scripts.
-5. Add logging, validation steps and recovery documentation.
+This provisions billable AWS resources. Review the plan and pricing first. Run `terraform destroy -var="bucket_name=YOUR-GLOBALLY-UNIQUE-BUCKET-NAME"` when finished. The bucket is configured with `force_destroy = false`; remove stored objects and versions before destruction.
 
-## Security
-Never commit AWS access keys, secret keys, account IDs, or real customer data. Use IAM roles or environment-based credentials.
+## Recovery workflow
+Upload a test file, upload a changed version under the same key, then restore the earlier version using the S3 console or `aws s3api get-object` with the chosen `version-id`. Verify the restored file checksum before using it.
 
-## Validation checklist
-- [ ] Bucket security and versioning
-- [ ] Backup upload script
-- [ ] Restore script and integrity check
-- [ ] Lifecycle policy
-- [ ] Monitoring and recovery runbook
+No cloud deployment is claimed by this repository until you apply and validate it in your own AWS account. Never commit credentials or customer data.
