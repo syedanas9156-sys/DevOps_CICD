@@ -1,32 +1,19 @@
-# Secure Multi-Tier Application Deployment on AWS
+# Secure Multi-Tier Application Network on AWS
 
-**Status: Project blueprint / implementation in progress**
+Terraform provisions a VPC, public and private subnets, an internet gateway, public routing and a web security group that allows HTTP/HTTPS only. The private subnet has no direct internet route. This is the network foundation for a multi-tier application.
 
-## Objective
-Design a secure AWS network layout for a multi-tier application.
+## Requirements
+- Terraform >= 1.5
+- AWS CLI credentials with VPC networking permissions
 
-## Planned architecture
-- VPC with public and private subnets across availability zones.
-- Internet Gateway and controlled routing.
-- Application tier on EC2 in private subnets.
-- Load balancer in public subnets (optional implementation stage).
-- Security groups with minimum required inbound access.
-- IAM instance role instead of static credentials.
-- CloudWatch logs and basic health monitoring.
+## Deploy
+```bash
+cd terraform
+terraform init
+terraform plan
+terraform apply
+```
 
-## Planned implementation
-1. Define VPC, subnet, route and security-group resources.
-2. Provision infrastructure with Terraform.
-3. Deploy a sample application to the private application tier.
-4. Restrict administrative access and document access paths.
-5. Add monitoring and teardown instructions.
+Review the plan and AWS charges before applying. Set `aws_region`, `availability_zone` and allowed CIDR variables as appropriate. Do not expose administrative ports publicly. Run `terraform destroy` to remove resources.
 
-## Security
-Do not expose database or application instances directly to the internet. Do not commit credentials or state files containing secrets.
-
-## Validation checklist
-- [ ] Network diagram
-- [ ] Terraform configuration
-- [ ] Least-privilege security groups and IAM
-- [ ] Application deployment
-- [ ] Monitoring and teardown guide
+The configuration creates network infrastructure, not EC2/database application tiers. A live deployment must be applied and validated in an AWS account before claiming it as deployed.
