@@ -1,0 +1,18 @@
+pipeline {
+  agent any
+  stages {
+    stage('Checkout') {
+      steps { checkout scm }
+    }
+    stage('Validate Ansible') {
+      steps {
+        sh 'ansible-playbook -i ansible/inventory.ini ansible/site.yml --syntax-check'
+      }
+    }
+    stage('Dry Run') {
+      steps {
+        sh 'ansible-playbook -i ansible/inventory.ini ansible/site.yml --check'
+      }
+    }
+  }
+}
